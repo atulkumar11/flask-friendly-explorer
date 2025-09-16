@@ -12,7 +12,7 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async(e: React.FormEvent) => {
     e.preventDefault();
     
     if (!email || !password) {
@@ -23,36 +23,40 @@ const Login = () => {
       });
       return;
     }
+try {
+      const res = await fetch('http://localhost:5000/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!res.ok) throw new Error('Login failed');
+
+      const data = await res.json();
+
+      // Save token or user info
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('sakha_user', JSON.stringify({
+        name: data.name || 'User',
+        email: data.email,
+      }));
+
+      toast({
+        title: "Login successful!",
+        description: `Welcome back, ${data.name || 'User'}`,
+      });
+
+      navigate('/dashboard');
+} catch(err){
+  toast({
+    title: "Error",
+    description: "Login failed. Please check you credentials.",
+    variant: "destructive",
+  });
+}
     
-    // Here we would normally authenticate with a backend
-    // For demo purposes, we'll check local storage
-    const storedUser = localStorage.getItem('sakha_user');
     
-    if (storedUser) {
-      const user = JSON.parse(storedUser);
-      if (user.email === email) {
-        toast({
-          title: "Welcome back!",
-          description: "You've successfully logged in",
-        });
-        navigate('/dashboard');
-        return;
-      }
-    }
     
-    // For demo purposes, allow any login
-    toast({
-      title: "Demo login successful",
-      description: "Welcome to Sakha AI dashboard",
-    });
-    
-    // Store minimal user data for the demo
-    localStorage.setItem('sakha_user', JSON.stringify({
-      name: 'Demo User',
-      email: email
-    }));
-    
-    navigate('/dashboard');
   };
   
   return (
