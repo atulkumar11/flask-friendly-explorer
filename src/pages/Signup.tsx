@@ -16,7 +16,7 @@ const Signup = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [mood, setMood] = useState<string | null>(null);
   
-  const handleSignup = (e: React.FormEvent) => {
+  const handleSignup = async(e: React.FormEvent) => {
     e.preventDefault();
     
     if (!name || !email || !password) {
@@ -37,21 +37,27 @@ const Signup = () => {
       return;
     }
     
-    // Here we would normally handle the signup with a backend
-    // For now, we'll just redirect to the dashboard
-    toast({
-      title: "Account created!",
-      description: "Welcome to Sakha AI",
-    });
-    
-    // Store user data for demo purposes
-    localStorage.setItem('sakha_user', JSON.stringify({
-      name,
-      email,
-      mood
-    }));
-    
-    navigate('/dashboard');
+    try{
+      const res = await fetch("http://localhost:5000/api/signup",{
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({name,email,password,mood}),
+      });
+      if(!res.ok) throw new Error("Signup failed");
+      const data = await res.json();
+      localStorage.setItem("token",data.token);
+      toast({
+        title: "Account created!",
+        description: "Welcome to Sakha AI",
+      })
+    navigate("/dashboard");
+    } catch(err){
+      toast({
+        title:"Error",
+        description: "Signup failed. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
   
   return (
